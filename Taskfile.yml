@@ -1,0 +1,46 @@
+version: '3'
+
+vars:
+  IMAGE: twemoji-emoji2-builder
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  docker:build:
+    desc: Build the Docker builder image
+    cmds:
+      - docker build -t {{.IMAGE}} .
+
+  build:
+    desc: Run the font build inside Docker
+    deps: [docker:check]
+    cmds:
+      - docker run --rm -v "{{.ROOT_DIR}}:/work" -w /work {{.IMAGE}} bash scripts/build.sh
+
+  verify:
+    desc: HarfBuzz shaping checks against build/Twemoji.Mozilla.ttf
+    deps: [docker:check]
+    cmds:
+      - docker run --rm -v "{{.ROOT_DIR}}:/work" -w /work {{.IMAGE}} bash scripts/verify.sh
+
+  shell:
+    desc: Open a shell inside the builder image
+    deps: [docker:check]
+    cmds:
+      - docker run --rm -it -v "{{.ROOT_DIR}}:/work" -w /work {{.IMAGE}} bash
+
+  clean:
+    desc: Remove build artifacts and vendored sources
+    cmds:
+      - rm -rf build _vendor
+
+  docker:check:
+    internal: true
+    silent: true
+    cmds:
+      - |
+        docker image inspect {{.IMAGE}} > /dev/null 2>&1 \
+          || (echo "image '{{.IMAGE}}' not built; run 'task docker:build' first" && exit 1)

@@ -1,0 +1,5 @@
+build/
+_vendor/
+.git/
+.github/
+*.md
