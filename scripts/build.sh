@@ -8,6 +8,12 @@ TWEMOJI_COLR_COMMIT="3e8996668dfcf9460965ebd131e168033de08e8c"  # branch: patch-
 EMOJICOMPAT_REPO="https://github.com/googlefonts/emojicompat.git"
 EMOJICOMPAT_COMMIT="41b11dcba107e6c28313ab9bfee47da3b686f4d0"
 
+# Pin font's `head.created` / `head.modified` timestamps for reproducibility.
+# fontTools and FontForge honor SOURCE_DATE_EPOCH per the Reproducible Builds
+# spec (https://reproducible-builds.org/specs/source-date-epoch/).
+# Anchor: 2026-05-02 00:00:00 UTC = 1777334400.
+export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-1777334400}"
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VENDOR="$ROOT/_vendor"
 BUILD="$ROOT/build"
